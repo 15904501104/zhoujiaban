@@ -1179,12 +1179,60 @@ function drawGirl(){
   var SNOW = '#e8eef6', SNOW_D = '#c3d0de', SNOW_S = '#a9b8c9';
   var WATER = '#6cc2cd', WATER_L = '#93dbe4';
 
+  function snowMountains(){
+    /* 三层雪山：越远越淡，山脊线错落，山顶覆雪 */
+    var layers = [
+      { base: 96, a: 0.66, rock: '#b9c9d8', rockD: '#a7b9cb', cap: '#f7fbff', hw: 46, pts: [[-20,40],[26,60],[70,34],[118,58],[160,42],[206,64],[248,38],[296,58],[340,44]] },
+      { base: 98, a: 0.80, rock: '#9fb3c6', rockD: '#8ba0b4', cap: '#f2f8ff', hw: 40, pts: [[-10,58],[34,74],[78,56],[126,76],[168,60],[214,78],[258,58],[304,74],[344,60]] },
+      { base: 100, a: 0.92, rock: '#8ba0b4', rockD: '#76899d', cap: '#eaf3fb', hw: 34, pts: [[-6,74],[40,86],[92,70],[142,88],[190,72],[240,88],[288,72],[332,86]] }
+    ];
+    for(var L = 0; L < layers.length; L++){
+      var o = layers[L], pts = o.pts;
+      ctx.globalAlpha = o.a;
+      for(var i = 0; i < pts.length; i++){
+        var px = pts[i][0], py = pts[i][1] + 8, hw = o.hw;
+        ctx.fillStyle = o.rock;
+        ctx.beginPath();
+        ctx.moveTo(px - hw, o.base + 6);
+        ctx.lineTo(px, py);
+        ctx.lineTo(px + hw, o.base + 6);
+        ctx.closePath(); ctx.fill();
+        /* 右坡阴影 */
+        ctx.fillStyle = o.rockD;
+        ctx.beginPath();
+        ctx.moveTo(px, py);
+        ctx.lineTo(px + hw, o.base + 6);
+        ctx.lineTo(px + hw * 0.12, o.base + 6);
+        ctx.closePath(); ctx.fill();
+        /* 雪顶 */
+        var ch = (o.base - py) * 0.42;
+        ctx.fillStyle = o.cap;
+        ctx.beginPath();
+        ctx.moveTo(px, py);
+        ctx.lineTo(px - hw * 0.44, py + ch);
+        ctx.lineTo(px - hw * 0.20, py + ch * 0.82);
+        ctx.lineTo(px - hw * 0.05, py + ch * 1.04);
+        ctx.lineTo(px + hw * 0.12, py + ch * 0.86);
+        ctx.lineTo(px + hw * 0.30, py + ch * 1.06);
+        ctx.lineTo(px + hw * 0.44, py + ch);
+        ctx.closePath(); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      /* 层间薄雾 */
+      if(L < layers.length - 1){
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = 'rgba(240,246,251,.6)';
+        ctx.fillRect(0, o.base - 8, W, 12);
+      }
+    }
+  }
   function snowSky(){
     var g = ctx.createLinearGradient(0, 0, 0, 130);
     g.addColorStop(0, '#c9d6e3');
     g.addColorStop(0.55, '#dfe8f1');
     g.addColorStop(1, '#f2f6fa');
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, 140);
+    snowMountains();
     /* 远处雪林剪影 */
     for(var i = 0; i < 26; i++){
       var x = i * 13 + 2, h = 16 + ((i * 37) % 20);
