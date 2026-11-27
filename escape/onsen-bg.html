@@ -341,43 +341,6 @@ window.onerror = function (m, s, l, c, e) {
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
   }
 
-  function lampGlow(){
-    var fl = 0.92 + 0.08 * Math.sin(clock * 0.004);
-    ctx.save();
-    ctx.globalCompositeOperation = 'lighter';
-    /* 绿色一侧：浅绿光 */
-    var gg = ctx.createRadialGradient(59, 76, 1, 59, 76, 25);
-    gg.addColorStop(0, 'rgba(150,240,180,' + (0.46 * fl) + ')');
-    gg.addColorStop(.5, 'rgba(120,220,160,' + (0.20 * fl) + ')');
-    gg.addColorStop(1, 'rgba(120,220,160,0)');
-    ctx.fillStyle = gg;
-    ctx.beginPath(); ctx.arc(59, 76, 25, 0, Math.PI * 2); ctx.fill();
-    /* 橙色一侧：浅黄光 */
-    var yg = ctx.createRadialGradient(67, 76, 1, 67, 76, 25);
-    yg.addColorStop(0, 'rgba(255,225,160,' + (0.50 * fl) + ')');
-    yg.addColorStop(.5, 'rgba(255,205,130,' + (0.22 * fl) + ')');
-    yg.addColorStop(1, 'rgba(255,205,130,0)');
-    ctx.fillStyle = yg;
-    ctx.beginPath(); ctx.arc(67, 76, 25, 0, Math.PI * 2); ctx.fill();
-    /* 地面两小片反光 */
-    var gp1 = ctx.createRadialGradient(60, 104, 1, 60, 104, 16);
-    gp1.addColorStop(0, 'rgba(150,235,180,' + (0.12 * fl) + ')');
-    gp1.addColorStop(1, 'rgba(150,235,180,0)');
-    ctx.fillStyle = gp1;
-    ctx.beginPath(); ctx.ellipse(60, 104, 16, 7, 0, 0, Math.PI * 2); ctx.fill();
-    var gp2 = ctx.createRadialGradient(69, 104, 1, 69, 104, 16);
-    gp2.addColorStop(0, 'rgba(255,215,150,' + (0.14 * fl) + ')');
-    gp2.addColorStop(1, 'rgba(255,215,150,0)');
-    ctx.fillStyle = gp2;
-    ctx.beginPath(); ctx.ellipse(69, 104, 16, 7, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.restore();
-    /* 灯面提亮（不刺眼） */
-    r(57, 69, 4, 14, '#37b57c');
-    r(62, 69, 4, 14, '#ffffff');
-    r(66, 69, 3, 14, '#f79b52');
-    r(57, 69, 12, 1, 'rgba(255,255,255,.55)');
-  }
-
   function vignette(){
     var g = ctx.createRadialGradient(W*0.62, 120, 20, W*0.62, 120, 200);
     g.addColorStop(0, 'rgba(255,190,120,.10)');
@@ -1329,46 +1292,31 @@ function drawGirl(){
   function lantern(){
     var cx = 64;
     /* 立柱 */
-    r(62, 84, 5, 26, '#6a523c');
-    r(62, 84, 1, 26, '#8b7053');
-    r(66, 84, 1, 26, '#4a3828');
-    /* 立柱上的托臂 */
-    r(62, 62, 3, 3, '#5a4634');
-    /* 顶环 + 短链 */
-    r(cx - 1, 56, 3, 2, '#3f3126');
-    r(cx - 1, 56, 1, 2, '#6d573f');
-    r(cx, 58, 1, 2, '#3f3126');
-    /* 屋顶：梯形，逐行加宽 */
-    var roof = [[60, 12], [61, 16], [62, 20]];
-    for(var i = 0; i < roof.length; i++){
-      var yy = roof[i][0], ww = roof[i][1];
-      r(cx - (ww >> 1), yy, ww, 1, i === 0 ? '#8b7053' : (i === 1 ? '#7a6046' : '#6a523c'));
-    }
-    r(cx - 6, 59, 12, 1, SNOW);
-    r(cx - 8, 60, 4, 1, '#ffffff');
-    /* 灯身：外框 */
-    r(cx - 9, 63, 19, 1, '#4a3a2a');
-    r(cx - 10, 64, 1, 19, '#4a3a2a');
-    r(cx + 9, 64, 1, 19, '#4a3a2a');
-    r(cx - 10, 83, 21, 2, '#4a3a2a');
-    r(cx - 11, 85, 23, 1, '#33261a');
-    /* 四角削角 */
-    r(cx - 10, 64, 1, 1, '#33261a');
-    r(cx + 9, 64, 1, 1, '#33261a');
-    r(cx - 10, 82, 1, 1, '#33261a');
-    r(cx + 9, 82, 1, 1, '#33261a');
-    /* 灯身：内腔 */
-    r(cx - 9, 64, 19, 19, '#241a12');
-    /* 三色玻璃（各 5 宽） */
-    r(cx - 8, 65, 5, 17, '#1aa066');
-    r(cx - 2, 65, 5, 17, '#f2f5f1');
-    r(cx + 4, 65, 5, 17, '#f08a3c');
-    /* 竖向窗棂 */
-    r(cx - 3, 65, 1, 17, '#2a2016');
-    r(cx + 3, 65, 1, 17, '#2a2016');
-    /* 高光与底部压暗 */
-    r(cx - 8, 65, 17, 1, 'rgba(255,255,255,.5)');
-    r(cx - 8, 81, 17, 1, 'rgba(0,0,0,.35)');
+    r(62, 80, 4, 30, '#6a523c');
+    r(62, 80, 1, 30, '#8b7053');
+    /* 顶环 */
+    r(cx - 1, 62, 3, 2, '#3f3126');
+    r(cx, 64, 1, 2, '#3f3126');
+    /* 屋顶 */
+    r(cx - 6, 66, 12, 1, SNOW);
+    r(cx - 5, 67, 10, 1, '#7a6046');
+    r(cx - 7, 68, 14, 1, '#6a523c');
+    /* 外框 */
+    r(cx - 8, 69, 16, 1, '#4a3a2a');
+    r(cx - 7, 70, 14, 1, '#3a2c1e');
+    r(cx - 7, 71, 1, 11, '#3a2c1e');
+    r(cx + 6, 71, 1, 11, '#3a2c1e');
+    r(cx - 7, 82, 14, 1, '#3a2c1e');
+    /* 三色玻璃（每格 4 宽） */
+    r(cx - 6, 71, 4, 11, '#35c886');
+    r(cx - 2, 71, 4, 11, '#ffffff');
+    r(cx + 2, 71, 4, 11, '#ff9a4d');
+    /* 窗棂 */
+    r(cx - 2, 71, 1, 11, '#3a2c1e');
+    r(cx + 2, 71, 1, 11, '#3a2c1e');
+    /* 底座 */
+    r(cx - 8, 83, 16, 1, '#4a3a2a');
+    r(cx - 7, 84, 14, 1, '#33261a');
   }
 
   function bigRock(){
@@ -1482,7 +1430,6 @@ function drawGirl(){
     snowSky(); snowBank(); bushRow(); lantern(); bigRock(); poolSnow(); steamHeavy(); people(); waterCover2();
   drawGirl(); drawGranny(); drawItems();
     if(night){ duskTint(); }
-    lampGlow();
     snowFall(); vignette(); drawHearts(); drawWinCard();
     drawPrompt(); drawDialog(); hud();
     requestAnimationFrame(frame);
