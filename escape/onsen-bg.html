@@ -346,19 +346,19 @@ window.onerror = function (m, s, l, c, e) {
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
     /* 绿色一侧：浅绿光 */
-    var gg = ctx.createRadialGradient(59, 76, 1, 59, 76, 20);
+    var gg = ctx.createRadialGradient(59, 76, 1, 59, 76, 25);
     gg.addColorStop(0, 'rgba(150,240,180,' + (0.46 * fl) + ')');
     gg.addColorStop(.5, 'rgba(120,220,160,' + (0.20 * fl) + ')');
     gg.addColorStop(1, 'rgba(120,220,160,0)');
     ctx.fillStyle = gg;
-    ctx.beginPath(); ctx.arc(59, 76, 20, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(59, 76, 25, 0, Math.PI * 2); ctx.fill();
     /* 橙色一侧：浅黄光 */
-    var yg = ctx.createRadialGradient(67, 76, 1, 67, 76, 20);
+    var yg = ctx.createRadialGradient(67, 76, 1, 67, 76, 25);
     yg.addColorStop(0, 'rgba(255,225,160,' + (0.50 * fl) + ')');
     yg.addColorStop(.5, 'rgba(255,205,130,' + (0.22 * fl) + ')');
     yg.addColorStop(1, 'rgba(255,205,130,0)');
     ctx.fillStyle = yg;
-    ctx.beginPath(); ctx.arc(67, 76, 20, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(67, 76, 25, 0, Math.PI * 2); ctx.fill();
     /* 地面两小片反光 */
     var gp1 = ctx.createRadialGradient(60, 104, 1, 60, 104, 16);
     gp1.addColorStop(0, 'rgba(150,235,180,' + (0.12 * fl) + ')');
@@ -1352,6 +1352,11 @@ function drawGirl(){
     r(cx + 9, 64, 1, 19, '#4a3a2a');
     r(cx - 10, 83, 21, 2, '#4a3a2a');
     r(cx - 11, 85, 23, 1, '#33261a');
+    /* 四角削角 */
+    r(cx - 10, 64, 1, 1, '#33261a');
+    r(cx + 9, 64, 1, 1, '#33261a');
+    r(cx - 10, 82, 1, 1, '#33261a');
+    r(cx + 9, 82, 1, 1, '#33261a');
     /* 灯身：内腔 */
     r(cx - 9, 64, 19, 19, '#241a12');
     /* 三色玻璃（各 5 宽） */
