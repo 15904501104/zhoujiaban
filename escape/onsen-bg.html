@@ -61,7 +61,7 @@
 <div id="wrap"><link rel="preload" as="image" href="girl-art-s.png?v=1">
 <link rel="preload" as="image" href="girl2-art-s.png?v=1">
 <canvas id="cv" width="640" height="360"></canvas></div>
-<div id="tag">温泉 · 320×180 → 放大预览（空格切换 黄昏 / 夜 · 点左侧三色灯箱（UFC 短裤＋UFC 拳套）→ 点吕奥 · 点老太太摘面膜）</div>
+<div id="tag">温泉 · 320×180 → 放大预览（空格切换 黄昏 / 白天 · 点左侧三色灯箱（UFC 短裤＋UFC 拳套）→ 点吕奥 · 点老太太摘面膜）</div>
 <div id="dlgBar"><div class="av"><img id="dlgAv" src="sprites/av-courier.png?v=1" alt=""></div><div class="bd"><div class="n" id="dlgName"></div><div class="t" id="dlgText"></div></div><div class="g">点击继续 ▾</div><button id="dlgOk">知道了</button></div>
 <div id="bub"><div class="bub-body">
   <div class="bub-name" id="bubName"></div>
@@ -111,7 +111,7 @@ window.onerror = function (m, s, l, c, e) {
     wood:'#3d2a1e', wood2:'#563b28', wood3:'#6d4a30',
     steam:'220,226,236'
   };
-  var night = false;
+  var night = true;   /* true = 黄昏（默认），false = 白天 */
 
   function r(x,y,w,h,c){ ctx.fillStyle = c; ctx.fillRect(x|0,y|0,w|0,h|0); }
 
@@ -333,6 +333,42 @@ window.onerror = function (m, s, l, c, e) {
   }
 
   /* ---------- 画面外的暖光晕 ---------- */
+  function duskTint(){
+    var g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0,   'rgba(38,28,64,.58)');
+    g.addColorStop(.55, 'rgba(78,48,72,.38)');
+    g.addColorStop(1,   'rgba(128,78,58,.24)');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  }
+
+  function lampGlow(){
+    var lx = 64, ly = 77;
+    var fl = 0.9 + 0.1 * Math.sin(clock * 0.005);
+    /* 地面光斑 */
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    var gp = ctx.createRadialGradient(64, 108, 2, 64, 108, 42);
+    gp.addColorStop(0, 'rgba(255,200,130,' + (0.30 * fl) + ')');
+    gp.addColorStop(1, 'rgba(255,180,110,0)');
+    ctx.fillStyle = gp;
+    ctx.beginPath(); ctx.ellipse(64, 108, 42, 16, 0, 0, Math.PI * 2); ctx.fill();
+    /* 灯光光晕 */
+    var g = ctx.createRadialGradient(lx, ly, 1, lx, ly, 30);
+    g.addColorStop(0,   'rgba(255,232,170,' + (0.70 * fl) + ')');
+    g.addColorStop(.30, 'rgba(255,196,112,' + (0.38 * fl) + ')');
+    g.addColorStop(.65, 'rgba(255,170,92,'  + (0.14 * fl) + ')');
+    g.addColorStop(1,   'rgba(255,160,80,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(lx, ly, 30, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+    /* 灯面（亮着，三色仍可辨） */
+    r(59, 73, 4, 8, '#3ee08c');
+    r(63, 73, 4, 8, '#ffffff');
+    r(67, 73, 3, 8, '#ffb972');
+    r(59, 73, 11, 1, 'rgba(255,255,255,.9)');
+    r(59, 80, 11, 1, 'rgba(255,190,120,.55)');
+  }
+
   function vignette(){
     var g = ctx.createRadialGradient(W*0.62, 120, 20, W*0.62, 120, 200);
     g.addColorStop(0, 'rgba(255,190,120,.10)');
@@ -706,7 +742,7 @@ window.onerror = function (m, s, l, c, e) {
     ctx.fillText('★'.repeat(stars) + '☆'.repeat(3 - stars), W / 2, cy0 + 70);
     ctx.fillStyle = '#cfc6ba';
     ctx.font = '6px monospace';
-    ctx.fillText('用时 ' + secs + ' 秒 · 空格切换 黄昏 / 夜', W / 2, cy0 + 88);
+    ctx.fillText('用时 ' + secs + ' 秒 · 空格切换 黄昏 / 白天', W / 2, cy0 + 88);
     ctx.restore();
   }
 
@@ -1410,7 +1446,9 @@ function drawGirl(){
       if(_c && _c.img && _c.img.complete){ LV.t0 = clock - 21000; tryTransform(); }
     }
     snowSky(); snowBank(); bushRow(); lantern(); bigRock(); poolSnow(); steamHeavy(); people(); waterCover2();
-  drawGirl(); drawGranny(); drawItems(); snowFall(); vignette(); drawHearts(); drawWinCard();
+  drawGirl(); drawGranny(); drawItems();
+    if(night){ duskTint(); lampGlow(); }
+    snowFall(); vignette(); drawHearts(); drawWinCard();
     drawPrompt(); drawDialog(); hud();
     requestAnimationFrame(frame);
   }
