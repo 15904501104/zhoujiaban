@@ -61,7 +61,7 @@
 <div id="wrap"><link rel="preload" as="image" href="girl-art-s.png?v=1">
 <link rel="preload" as="image" href="girl2-art-s.png?v=1">
 <canvas id="cv" width="640" height="360"></canvas></div>
-<div id="tag">温泉 · 320×180 → 放大预览（空格切换 黄昏 / 夜 · 点池边的纸箱（UFC 泳裤＋UFC 拳套）→ 点吕奥 · 点老太太摘面膜）</div>
+<div id="tag">温泉 · 320×180 → 放大预览（空格切换 黄昏 / 夜 · 点左侧三色灯箱（UFC 短裤＋UFC 拳套）→ 点吕奥 · 点老太太摘面膜）</div>
 <div id="dlgBar"><div class="av"><img id="dlgAv" src="sprites/av-courier.png?v=1" alt=""></div><div class="bd"><div class="n" id="dlgName"></div><div class="t" id="dlgText"></div></div><div class="g">点击继续 ▾</div><button id="dlgOk">知道了</button></div>
 <div id="bub"><div class="bub-body">
   <div class="bub-name" id="bubName"></div>
@@ -500,6 +500,9 @@ window.onerror = function (m, s, l, c, e) {
   GRANNY.imgBare.src = 'sprites/granny.png?v=6';
   GRANNY.img = GRANNY.imgMask;
   if(/[?&]granny=bare/.test(location.search)){ GRANNY.masked = false; GRANNY.img = GRANNY.imgBare; }
+  function lanternHit(x, y){
+    return x > 50 && x < 78 && y > 58 && y < 88;
+  }
   function grannyHit(x, y){
     var w2 = 50, h2 = 62;
     var gx = GRANNY.cx - w2/2, gy = GRANNY.gs - h2*0.75;
@@ -645,7 +648,7 @@ window.onerror = function (m, s, l, c, e) {
   }
   function lvReady(){ return LV.form === 1 && LV.shorts; }
   function drawItems(){
-    if(EVT.done && !LV.shorts) ITEM.shorts.draw();
+
 
     if(lvReady()){
       var c = castByName('吕奥');
@@ -1287,11 +1290,13 @@ function drawGirl(){
     r(x, 66, 22, 3, '#6a523c');
     r(x + 2, 62, 18, 4, '#7a6046');
     r(x, 62, 22, 2, SNOW);
-    /* 灯箱 */
-    r(x + 4, 72, 14, 10, '#2a221c');
-    r(x + 5, 73, 12, 8, '#f2c96a');
-    r(x + 9, 73, 1, 8, '#8a6a2c');
-    r(x + 12, 73, 1, 8, '#8a6a2c');
+    /* 灯箱：爱尔兰三色 */
+    r(x + 4, 72, 14, 10, '#22301f');
+    r(x + 5, 73, 4, 8, '#169b62');
+    r(x + 9, 73, 4, 8, '#f4f6f2');
+    r(x + 13, 73, 3, 8, '#ff883e');
+    r(x + 5, 73, 11, 1, 'rgba(255,255,255,.55)');
+    r(x + 5, 80, 11, 1, 'rgba(0,0,0,.28)');
     /* 雪帽 */
     r(x + 1, 70, 18, 2, SNOW);
   }
@@ -1405,9 +1410,6 @@ function drawGirl(){
       if(_c && _c.img && _c.img.complete){ LV.t0 = clock - 21000; tryTransform(); }
     }
     snowSky(); snowBank(); bushRow(); lantern(); bigRock(); poolSnow(); steamHeavy(); people(); waterCover2();
-  if(!EVT.done && !EVT.on && !INTRO.on && clock > 10000){ EVT.on = true; EVT.t = clock; showCourierBub(); }
-  if(/[?&]evt=1/.test(location.search) && !EVT.done && !EVT.on){ EVT.on = true; EVT.t = clock; showCourierBub(); }
-  drawCourier();
   drawGirl(); drawGranny(); drawItems(); snowFall(); vignette(); drawHearts(); drawWinCard();
     drawPrompt(); drawDialog(); hud();
     requestAnimationFrame(frame);
@@ -1431,7 +1433,7 @@ function drawGirl(){
     var r2 = cv.getBoundingClientRect();
     var x = (e.clientX - r2.left) / r2.width * W;
     var y = (e.clientY - r2.top) / r2.height * H;
-    if(!LV.shorts && itemHit(ITEM.shorts, x, y)){ openBox(); return; }
+    if(!LV.shorts && lanternHit(x, y)){ openBox(); return; }
     if(lvaoHit(x, y)){
       tryTransform();
       return;
