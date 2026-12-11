@@ -11,7 +11,7 @@
   #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
   canvas{image-rendering:pixelated;image-rendering:crisp-edges;
     box-shadow:0 0 0 1px #2a2233,0 20px 60px rgba(0,0,0,.6)}
-  #tag{position:fixed;left:16px;bottom:14px;font-size:12px;letter-spacing:.18em;opacity:.5}
+  #tag{display:none}
   #gline{position:fixed;display:none;z-index:9;pointer-events:none;transform:translateX(-50%);
     background:#ffffff;border:2px solid #d9cfb8;border-radius:9px;padding:8px 13px 9px;
     font-size:13px;line-height:1.6;color:#2b2b2b;max-width:210px;text-align:center;
@@ -203,7 +203,7 @@
 <div id="wrap"><link rel="preload" as="image" href="girl-art-s.png?v=1">
 <link rel="preload" as="image" href="girl2-art-s.png?v=1">
 <canvas id="cv" width="640" height="360"></canvas></div>
-<div id="tag">温泉 · 空格切换 黄昏 / 白天 · 点左侧三色灯箱（UFC 短裤）· 点电线杆海报 · 点电线上快断的地方（两次）</div>
+<div id="tag"></div>
 <div id="gline"><div class="tail"></div><span id="glineText"></span></div>
 <div id="toast"></div>
 <div id="dlgBar"><div class="av"><img id="dlgAv" src="sprites/av-courier.png?v=1" alt=""></div><div class="bd"><div class="n" id="dlgName"></div><div class="t" id="dlgText"></div></div><div class="g">点击继续 ▾</div><button id="dlgOk">知道了</button></div>
@@ -291,12 +291,20 @@ window.onerror = function (m, s, l, c, e) {
 (function(){
   var W = 320, H = 180;            /* 逻辑像素：和人物立绘同一颗粒度，放大 2×~4× 观看 */
   var cv = document.getElementById('cv'), ctx = cv.getContext('2d');
-  cv.width = W; cv.height = H;
+  /* 画布按「设备像素」渲染：backing = 逻辑像素 × 视口缩放 × DPR，
+     绘制用 setTransform 精确对齐物理像素，避免 CSS 拉伸导致的五官发虚/变形 */
+  var DPR = 1, K = 1;
   function fit(){
-    var sf = Math.min(window.innerWidth / W, window.innerHeight / H);
-    var s = sf >= 2 ? Math.floor(sf) : sf;   /* 大屏取整数倍保持硬边，小屏按比例铺满，避免画布超出屏幕被裁 */
-    cv.style.width = (W * s) + 'px';
-    cv.style.height = (H * s) + 'px';
+    DPR = window.devicePixelRatio || 1;
+    var vw = window.innerWidth, vh = window.innerHeight;
+    var css = Math.min(vw / W, vh / H);        /* 逻辑像素 → CSS 像素 */
+    K = css * DPR;                             /* 逻辑像素 → 物理像素 */
+    var bw = Math.round(W * K), bh = Math.round(H * K);
+    if(cv.width !== bw || cv.height !== bh){ cv.width = bw; cv.height = bh; }
+    ctx.setTransform(bw / W, 0, 0, bh / H, 0, 0);
+    ctx.imageSmoothingEnabled = false;
+    cv.style.width = (bw / DPR) + 'px';
+    cv.style.height = (bh / DPR) + 'px';
   }
   window.addEventListener('resize', function(){
     fit();
@@ -1003,6 +1011,43 @@ window.onerror = function (m, s, l, c, e) {
       out.push([p.x, p.y]);
     }
     return out;
+  }
+
+  /* 断口电流环绕：一圈绕着断点跑动的蓝色电流（带一个亮点当“电流头”） */
+  function drawCurrentRing(){
+    var k;
+    if(WIRE.state === 0) k = 0.8;
+    else if(WIRE.state === 1) k = 0.85 + 0.15 * (1 - Math.min(1, (clock - WIRE.tShake) / 1500));
+    else k = 1;
+    var t = clock * 0.001;
+    var CX = BREAK.x, CY = BREAK.y;
+    var flick = 0.8 + 0.2 * Math.sin(clock * 0.042);
+    if(Math.sin(clock * 0.009) < -0.9) flick *= 0.35;
+
+    ctx.save();
+    var g = ctx.createRadialGradient(CX, CY, 0, CX, CY, 14);
+    g.addColorStop(0, 'rgba(140,200,255,' + (0.18 * k * flick) + ')');
+    g.addColorStop(1, 'rgba(120,180,255,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(CX - 14, CY - 14, 28, 28);
+
+    var rx = 7.4, ry = 6.0, steps = 200;
+    var head = (t * 2.4) % (Math.PI * 2);
+    for(var i = 0; i <= steps; i++){
+      var a = (i / steps) * Math.PI * 2;
+      var jit = Math.sin(a * 9 + clock * 0.02) * 1.1 + Math.sin(a * 23 - clock * 0.017) * 0.6;
+      if(Math.sin(a * 17 + clock * 0.013) > 0.62) continue;   /* 断开几处，像电弧而不是圆环 */
+      var px = Math.round(CX + Math.cos(a) * (rx + jit));
+      var py = Math.round(CY + Math.sin(a) * (ry + jit * 0.55));
+
+      var d2 = Math.atan2(Math.sin(a - head), Math.cos(a - head));
+      var near = Math.max(0, 1 - Math.abs(d2) / 0.75);        /* 电流头附近更亮 */
+
+      ctx.globalAlpha = Math.max(0, Math.min(1, (0.42 + 0.5 * near) * k * flick));
+      ctx.fillStyle = (near > 0.75) ? '#ffffff' : (near > 0.3 ? '#cfe9ff' : '#5aa9ff');
+      ctx.fillRect(px, py, 1, 1);
+    }
+    ctx.restore();
   }
 
   function drawWires(){
@@ -1942,7 +1987,6 @@ function heartEye(x, y, pink, big, skin){
     }
     ctx.font = '6px monospace';
     ctx.fillStyle = ok === CAST.length ? 'rgba(0,0,0,.45)' : '#c40000';
-    ctx.fillText('v17 人物 ' + ok + '/' + CAST.length + (ok===CAST.length?' OK':' 载入失败'), 4, H-4);
   }
   /* 把水面盖回下半身，只留上半身 */
   function waterCover(){
@@ -2749,7 +2793,7 @@ function heartEye(x, y, pink, big, skin){
     }
     snowSky(); snowBank(); bushRow(); lantern(); bigRock(); poolSnow(); steamHeavy(); utilityPole(); drawWireHangs(); people(); waterCover2();
   drawGirl(); drawGranny(); drawZap(); drawItems();
-    updateSparks(1 / 60); drawSparks();
+    updateSparks(1 / 60); drawSparks(); drawCurrentRing();
     if(night){ duskTint(); }
     lampGlow();
     if(LV.flash){
