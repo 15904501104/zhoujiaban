@@ -8,7 +8,7 @@
 <style>
   html,body{margin:0;height:100%;background:#0d0a12;overflow:hidden;
     font-family:"Songti SC","STSong",serif;color:#cdbfa6}
-  #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+  #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
   canvas{image-rendering:pixelated;image-rendering:crisp-edges;
     box-shadow:0 0 0 1px #2a2233,0 20px 60px rgba(0,0,0,.6)}
   #tag{display:none}
@@ -298,10 +298,15 @@ window.onerror = function (m, s, l, c, e) {
     DPR = window.devicePixelRatio || 1;
     var vw = window.innerWidth, vh = window.innerHeight;
     var css = Math.min(vw / W, vh / H);        /* 逻辑像素 → CSS 像素 */
-    K = css * DPR;                             /* 逻辑像素 → 物理像素 */
+    var sf = css * DPR;
+    /* 取最近的整数倍物理像素：每 1 个美术像素正好占 K 个设备像素，五官不会错行；
+       略微超出视口时由 #wrap 的 overflow:hidden 裁掉边缘 */
+    K = sf >= 1 ? Math.max(1, Math.round(sf)) : sf;
+    /* 整数倍会让画面略超视口：超过 10% 就退一档，避免裁掉太多内容 */
+    if(W * K / DPR > vw * 1.10) K = Math.max(1, K - 1);
     var bw = Math.round(W * K), bh = Math.round(H * K);
     if(cv.width !== bw || cv.height !== bh){ cv.width = bw; cv.height = bh; }
-    ctx.setTransform(bw / W, 0, 0, bh / H, 0, 0);
+    ctx.setTransform(K, 0, 0, K, 0, 0);
     ctx.imageSmoothingEnabled = false;
     cv.style.width = (bw / DPR) + 'px';
     cv.style.height = (bh / DPR) + 'px';
