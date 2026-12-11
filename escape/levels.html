@@ -83,11 +83,12 @@ const KEY='zjban.escape.progress';
 let progress={}; try{progress=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){}
 const Q=new URLSearchParams(location.search); if(Q.get('done')==='1') progress['zhuxingchi']=true;
 const done1=!!progress['zhuxingchi'];
+const done2=!!progress['onsen'];
 
 const LEVELS=[
   {n:1, name:'盒饭',      who:'朱星驰', ok:true,  href:'ch2.html?v=285', tag:'可以游玩'},
-  {n:2, name:'待续',      who:'朱星驰', ok:done1, tag:done1?'已解锁 · 制作中':'通关第 1 关解锁'},
-  {n:3, name:'待续',      who:'',      ok:false, tag:'通关第 2 关解锁'},
+  {n:2, name:'温泉',      who:'吕奥', ok:done1, href:'onsen.html?v=1', tag:done1?'可以游玩':'通关第 1 关解锁'},
+  {n:3, name:'待续',      who:'',      ok:done2, tag:done2?'已解锁 · 制作中':'通关第 2 关解锁'},
   {n:4, name:'未完成',    who:'',      ok:false, tag:'锁定'},
 ];
 
