@@ -81,7 +81,8 @@ function buildPaper(){
 /* ---------- 关卡数据 ---------- */
 const KEY='zjban.escape.progress';
 let progress={}; try{progress=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){}
-const Q=new URLSearchParams(location.search); if(Q.get('done')==='1') progress['zhuxingchi']=true;
+const Q=new URLSearchParams(location.search);
+if(Q.get('done')==='1'){ progress['zhuxingchi']=true; try{ localStorage.setItem(KEY, JSON.stringify(progress)); }catch(e){} }
 const done1=!!progress['zhuxingchi'];
 const done2=!!progress['onsen'];
 

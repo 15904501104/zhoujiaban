@@ -828,6 +828,7 @@ window.onerror = function (m, s, l, c, e) {
   window.ZAPV_REF = ZAPV;
   function zapPlay(){
     try{
+      ZAPV.loop = true;
       ZAPV.currentTime = 0;
       ZAPV.volume = 0.9;
       var pr = ZAPV.play();
@@ -836,6 +837,7 @@ window.onerror = function (m, s, l, c, e) {
     }catch(e){}
   }
   function zapStop(ms){
+    try{ ZAPV.loop = false; }catch(e){}
     try{
       var t0 = performance.now(), v0 = ZAPV.volume, dur = ms || 280;
       (function step(){
@@ -851,7 +853,6 @@ window.onerror = function (m, s, l, c, e) {
       WIRE.state = 1;
       WIRE.tShake = clock;
       spawnSpark(14, 4);
-      zapPlay();
     } else if(WIRE.state === 1){
       WIRE.state = 2;
       WIRE.tBreak = clock;
@@ -862,8 +863,10 @@ window.onerror = function (m, s, l, c, e) {
          - 只做了一半 → 电线只是掉下来，不电人 */
       if(!POSTER_SAID && !LV.shorts){
         ZAP.on = true; ZAP.done = false; ZAP.mode = 'die'; ZAP.t0 = clock; ZAP.rz = null; ZAP.look = 0; ZAP.said1 = false; ZAP.said2 = false;
+        zapPlay();
       } else if(POSTER_SAID && LV.shorts && LV.form === 1 && !LV.done){
         ZAP.on = true; ZAP.done = false; ZAP.mode = 'form'; ZAP.t0 = clock; ZAP.rz = null; ZAP.look = 0; ZAP.said1 = false; ZAP.said2 = false; ZAP.flash = 0;
+        zapPlay();
       } else {
         zapStop(420);
       }
@@ -1066,6 +1069,7 @@ window.onerror = function (m, s, l, c, e) {
       if(!broken){
         var dd = Math.abs(t - WIRE_T);
         if(dd < 0.12){ p.y += Math.exp(-Math.pow(dd / 0.045, 2)) * 2.6; }
+        if(WIRE.state >= 1 && dd < 0.10){ p.y += Math.exp(-Math.pow(dd / 0.05, 2)) * 1.6; }
       }
       if(shaken){
         var d = Math.abs(t - WIRE_T);
@@ -1099,7 +1103,7 @@ window.onerror = function (m, s, l, c, e) {
     }
 
     /* 右段：杆 → 出画 */
-    wirePts(sampleQuad({x:298,y:44},{x:330,y:58},{x:360,y:54}, 0,1, 70), '#3f3630', '#716054', 2);
+    wirePts(sampleQuad({x:304,y:44},{x:330,y:58},{x:360,y:54}, 0,1, 70), '#3f3630', '#716054', 2);
   }
 
   /* 断裂后垂下的两段：画在灯笼/雪堆之上，免得被挡住 */
@@ -1118,8 +1122,8 @@ window.onerror = function (m, s, l, c, e) {
     /* 杆侧 */
     var e2 = 1 - Math.pow(1 - Math.min(1, dtb / 560), 3);
     var sw2 = Math.sin(Math.min(dtb, 2400) * 0.0058 + 1.1) * (1 - Math.min(1, dtb / 2400)) * 7;
-    var ex2 = 294 + sw2, ey2 = 44 + 56 * e2;
-    wirePts(sampleQuad({x:298,y:44},{x:296 + sw2 * 0.6,y:44 + 30 * e2},{x:ex2,y:ey2}, 0,1, 90), '#3b3128', '#6c5a47');
+    var ex2 = 300 + sw2, ey2 = 44 + 56 * e2;
+    wirePts(sampleQuad({x:304,y:44},{x:302 + sw2 * 0.6,y:44 + 30 * e2},{x:ex2,y:ey2}, 0,1, 90), '#3b3128', '#6c5a47');
     wirePts(sampleQuad({x:ex2,y:ey2},{x:ex2 + 3 + sw2 * 0.2,y:ey2 + 4},{x:ex2 + 1 + sw2 * 0.1,y:ey2 + 7}, 0,1, 16), '#3b3128', '#6c5a47');
     ctx.restore();
   }
@@ -1146,7 +1150,7 @@ window.onerror = function (m, s, l, c, e) {
   }
 
   function utilityPole(){
-    var x = 286;
+    var x = 292;
     /* 杆身 */
     r(x, 34, 5, 128, '#7a6248');
     r(x, 34, 1, 128, '#96795a');
@@ -1179,6 +1183,10 @@ window.onerror = function (m, s, l, c, e) {
     /* 杆脚积雪 */
     r(x - 4, 158, 13, 3, '#eef4f9');
     r(x - 2, 161, 9, 2, '#dfe8f1');
+    /* 杆脚再堆一层雪，把下面那截灰色东西盖掉 */
+    r(x - 8, 163, 17, 3, '#eef4f9');
+    r(x - 6, 166, 13, 3, '#e8f0f7');
+    r(x - 4, 169, 9, 3, '#e1eaf3');
   }
 
   function vignette(){
@@ -1296,7 +1304,7 @@ window.onerror = function (m, s, l, c, e) {
   }
   var CAST = [
     { src:'sprites/zhanghao-bare.png?v=3', cx:112, name:'张昊', sink:0.78 },      /* 左：第二形态 */
-    { src:'sprites/lvao.png',      cx:146, name:'吕奥' },              /* 中 */
+    { src:'sprites/lvao.png?v=2',      cx:146, name:'吕奥' },              /* 中 */
     { src:'sprites/caoyuhuan.png', cx:196, name:'曹宇桓' }             /* 右 */
   ];
   /* 张昊 = 曹宇桓的身体（赤膊、有胸肌乳头、脖子齐全）横向压到 0.95
@@ -2788,7 +2796,7 @@ function heartEye(x, y, pink, big, skin){
       var _c = castByName('吕奥');
       if(_c && _c.img && _c.img.complete){ LV.t0 = clock - 21000; tryTransform(); }
     }
-    snowSky(); snowBank(); bushRow(); lantern(); bigRock(); poolSnow(); steamHeavy(); utilityPole(); drawWireHangs(); people(); waterCover2();
+    snowSky(); snowBank(); bushRow(); lantern(); bigRock(); poolSnow(); steamHeavy(); people(); waterCover2(); utilityPole(); drawWireHangs();
   drawGirl(); drawGranny(); drawZap(); drawItems();
     updateSparks(1 / 60); drawSparks(); drawCurrentRing();
     if(night){ duskTint(); }
